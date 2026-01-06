@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card p-4 shadow-sm">
+    <h3 class="mb-4">Patient Monitoring Overview</h3>
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Patient Name</th>
+                    <th>Email</th>
+                    <th>Last Check-in</th>
+                    <th>Latest Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td><strong>{{ patient.username|title }}</strong></td>
+                    <td>{{ patient.email }}</td>
+                    <td>
+                        {% with last=patient.vitals.first %}
+                            {{ last.timestamp|date:"M d, H:i"|default:"No data" }}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        {% with last=patient.vitals.first %}
+                            {% if last %}
+                                <span class="badge bg-{{ last.get_color }}">{{ last.get_status }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        {% endwith %}
+                    </td>
+                    <td>
+                        <a href="{% url 'view_patient_detail' patient.id %}" class="btn btn-sm btn-outline-primary">View History</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center">No patients registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

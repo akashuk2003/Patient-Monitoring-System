@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0">Medical Report: <span class="text-primary">{{ patient.username|title }}</span></h2>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">← Back to Patient List</a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center border-0 shadow-sm p-3">
+                <small class="text-muted text-uppercase fw-bold">Age</small>
+                <h4 class="mb-0">{% if patient.profile.age %}{{ patient.profile.age }}{% else %}N/A{% endif %}</h4>            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-0 shadow-sm p-3">
+                <small class="text-muted text-uppercase fw-bold">Contact</small>
+                <h4 class="mb-0 h6 mt-2">{{ patient.email }}</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-0 shadow-sm p-3">
+                <small class="text-muted text-uppercase fw-bold">Latest Status</small>
+                {% with last=vitals.first %}
+                <h4 class="mb-0 mt-1"><span class="badge bg-{{ last.get_color }}">{{ last.get_status }}</span></h4>
+                {% endwith %}
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-0 shadow-sm p-3">
+                <small class="text-muted text-uppercase fw-bold">Total Logs</small>
+                <h4 class="mb-0">{{ vitals.count }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="card-title mb-0">Health Parameter Trends</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="detailChart" height="100"></canvas>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="card-title mb-0">All Recorded Vitals</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Recorded At</th>
+                        <th>Heart Rate</th>
+                        <th>Blood Pressure</th>
+                        <th>Temp (°C)</th>
+                        <th>SpO2 (%)</th>
+                        <th>Assessment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vitals %}
+                    <tr>
+                        <td>{{ v.timestamp|date:"D, d M Y - H:i" }}</td>
+                        <td><strong>{{ v.heart_rate }}</strong> bpm</td>
+                        <td>{{ v.bp_systolic }}/{{ v.bp_diastolic }}</td>
+                        <td>{{ v.temperature }}°</td>
+                        <td>{{ v.spo2 }}%</td>
+                        <td><span class="badge rounded-pill bg-{{ v.get_color }}">{{ v.get_status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+const ctx = document.getElementById('detailChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [
+            {
+                label: 'Heart Rate',
+                data: {{ hr_data|safe }},
+                borderColor: '#dc3545',
+                backgroundColor: 'rgba(220, 53, 69, 0.05)',
+                yAxisID: 'y',
+                tension: 0.3,
+                fill: true
+            },
+            {
+                label: 'Temperature',
+                data: {{ temp_data|safe }},
+                borderColor: '#ffc107',
+                yAxisID: 'y1',
+                tension: 0.3,
+                fill: false
+            },
+            {
+                label: 'SpO2 (%)',
+                data: {{ spo2_data|safe }},
+                borderColor: '#0d6efd',
+                yAxisID: 'y',
+                borderDash: [5, 5],
+                tension: 0.3,
+                fill: false
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                type: 'linear',
+                display: true,
+                position: 'left',
+                title: { display: true, text: 'BPM / SpO2 %' }
+            },
+            y1: {
+                type: 'linear',
+                display: true,
+                position: 'right',
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: 'Temperature (°C)' }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card p-3 mb-3">
+            <h4>Submit New Vitals</h4>
+            <form method="POST" action="{% url 'add_vitals' %}">
+                {% csrf_token %}
+                <input type="number" name="hr" placeholder="Heart Rate" class="form-control mb-2" required>
+                <input type="number" name="sys" placeholder="BP Systolic" class="form-control mb-2" required>
+                <input type="number" name="dia" placeholder="BP Diastolic" class="form-control mb-2" required>
+                <input type="number" step="0.1" name="temp" placeholder="Temp (°C)" class="form-control mb-2" required>
+                <input type="number" name="spo2" placeholder="SpO2 %" class="form-control mb-2" required>
+                <button class="btn btn-success w-100">Submit Record</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card p-3 shadow-sm">
+            <h4>Health Trends</h4>
+            <canvas id="healthChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+const ctx = document.getElementById('healthChart').getContext('2d');
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [{
+            label: 'Heart Rate',
+            data: {{ hr_values|safe }},
+            borderColor: 'red',
+            fill: false
+        }, {
+            label: 'Oxygen %',
+            data: {{ spo2_values|safe }},
+            borderColor: 'blue',
+            fill: false
+        }]
+    }
+});
+</script>
+{% endblock %}
